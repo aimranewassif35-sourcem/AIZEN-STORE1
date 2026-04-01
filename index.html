@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIZEN STORE — Gaming Accounts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060810;
+  --bg2: #0c0f1a;
+  --bg3: #111525;
+  --card: #0e1220;
+  --neon: #00d4ff;
+  --neon2: #ff6b00;
+  --neon3: #7c3aed;
+  --text: #e8eaf6;
+  --text2: #8892b0;
+  --border: rgba(0,212,255,0.15);
+  --glow: 0 0 20px rgba(0,212,255,0.3);
+  --glow2: 0 0 20px rgba(255,107,0,0.3);
+  --font-head: 'Orbitron', monospace;
+  --font-body: 'Rajdhani', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:16px;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% 10%, rgba(0,212,255,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 80%, rgba(255,107,0,0.04) 0%, transparent 60%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── LOADER ── */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:24px;
+  transition:opacity .5s, visibility .5s;
+}
+#loader.hide{opacity:0;visibility:hidden;}
+.loader-logo{
+  font-family:var(--font-head);
+  font-size:2.4rem;
+  font-weight:900;
+  letter-spacing:.15em;
+  background:linear-gradient(135deg, var(--neon), var(--neon2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:pulse 1.2s ease-in-out infinite;
+}
+.loader-bar{width:200px;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.loader-fill{
+  height:100%;width:0;
+  background:linear-gradient(90deg,var(--neon),var(--neon2));
+  border-radius:2px;
+  animation:load 1.4s ease forwards;
+}
+@keyframes load{to{width:100%;}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+
+/* ── LIVE BADGE ── */
+.live-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.3);
+  border-radius:50px;padding:4px 12px;
+  font-family:var(--font-mono);font-size:.72rem;color:#00e676;
+  letter-spacing:.1em;margin-left:10px;vertical-align:middle;
+}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:#00e676;
+  animation:livePulse 1.4s ease-in-out infinite;
+}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.7);}}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(6,8,16,.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 5%;
+  display:flex;align-items:center;justify-content:space-between;
+  height:68px;
+}
+.nav-logo{
+  font-family:var(--font-head);font-size:1.3rem;font-weight:900;
+  letter-spacing:.12em;cursor:pointer;
+  background:linear-gradient(135deg,var(--neon),var(--neon2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  transition:filter .3s;
+}
+.nav-logo:hover{filter:brightness(1.3);}
+.nav-links{display:flex;gap:8px;align-items:center;}
+.nav-link{
+  font-family:var(--font-body);font-weight:600;font-size:.95rem;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text2);cursor:pointer;padding:8px 14px;
+  border-radius:6px;transition:all .25s;background:none;border:none;
+}
+.nav-link:hover,.nav-link.active{color:var(--neon);background:rgba(0,212,255,.07);}
+
+.nav-user-chip{
+  display:none;
+  align-items:center;gap:8px;
+  background:rgba(0,212,255,.06);
+  border:1px solid var(--border);
+  border-radius:50px;
+  padding:5px 12px 5px 6px;
+  cursor:pointer;
+  transition:all .25s;
+}
+.nav-user-chip:hover{border-color:var(--neon);}
+.nav-user-chip.visible{display:flex;}
+.nav-user-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--neon),var(--neon3));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-size:.65rem;font-weight:800;
+  color:#000;flex-shrink:0;
+}
+.nav-user-name{font-size:.8rem;font-weight:600;color:var(--text);max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.nav-search{display:flex;align-items:center;gap:8px;}
+.search-input{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;
+  color:var(--text);font-family:var(--font-body);font-size:.9rem;
+  width:200px;outline:none;transition:border-color .25s,box-shadow .25s;
+}
+.search-input:focus{border-color:var(--neon);box-shadow:0 0 12px rgba(0,212,255,.15);}
+.search-input::placeholder{color:var(--text2);}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;}
+.hamburger span{display:block;width:24px;height:2px;background:var(--text);border-radius:2px;transition:all .3s;}
+.mobile-menu{
+  display:none;position:fixed;top:68px;left:0;right:0;
+  background:rgba(6,8,16,.98);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:16px 5%;
+  flex-direction:column;gap:4px;z-index:99;
+}
+.mobile-menu.open{display:flex;}
+
+/* ── PAGES ── */
+.page{display:none;animation:fadeIn .4s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── HERO ── */
+.hero{
+  min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:60px 5%;position:relative;overflow:hidden;
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,212,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.05) 1px,transparent 1px);
+  background-size:60px 60px;animation:gridMove 20s linear infinite;pointer-events:none;
+}
+@keyframes gridMove{from{transform:translateY(0);}to{transform:translateY(60px);}}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.25);
+  border-radius:50px;padding:6px 18px;
+  font-family:var(--font-mono);font-size:.8rem;color:var(--neon);
+  letter-spacing:.1em;margin-bottom:28px;animation:float 3s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.hero-badge::before{content:'◈ ';color:var(--neon2);}
+.hero-title{
+  font-family:var(--font-head);font-size:clamp(2.8rem,8vw,6rem);
+  font-weight:900;line-height:1.0;letter-spacing:.05em;margin-bottom:20px;
+}
+.hero-title span.glow-blue{
+  background:linear-gradient(135deg,var(--neon) 0%,#0099ff 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 30px rgba(0,212,255,.4));
+}
+.hero-title span.glow-orange{
+  background:linear-gradient(135deg,var(--neon2) 0%,#ff9500 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 30px rgba(255,107,0,.4));
+}
+.hero-sub{font-size:1.2rem;color:var(--text2);max-width:560px;line-height:1.7;margin-bottom:40px;font-weight:500;}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-head);font-size:.8rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:14px 28px;border-radius:8px;cursor:pointer;border:none;
+  text-decoration:none;transition:all .3s;position:relative;overflow:hidden;
+}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);opacity:0;transition:opacity .3s;}
+.btn:hover::after{opacity:1;}
+.btn-primary{background:linear-gradient(135deg,var(--neon),#0077bb);color:#000;box-shadow:0 4px 24px rgba(0,212,255,.3);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,212,255,.45);}
+.btn-secondary{background:transparent;border:1px solid var(--neon);color:var(--neon);}
+.btn-secondary:hover{background:rgba(0,212,255,.08);transform:translateY(-2px);}
+.btn-orange{background:linear-gradient(135deg,var(--neon2),#cc5500);color:#fff;box-shadow:0 4px 24px rgba(255,107,0,.3);}
+.btn-orange:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(255,107,0,.45);}
+.btn-danger{background:linear-gradient(135deg,#e03030,#a01010);color:#fff;}
+.btn-danger:hover{opacity:.85;}
+.btn-sm{padding:8px 16px;font-size:.72rem;}
+.btn-google-sm{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:8px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+  color:var(--text);font-family:var(--font-body);font-size:.9rem;font-weight:600;
+  cursor:pointer;transition:all .25s;
+}
+.btn-google-sm:hover{background:rgba(255,255,255,.1);transform:translateY(-1px);}
+.btn-google-sm img{width:18px;height:18px;}
+
+.hero-stats{
+  display:flex;gap:40px;flex-wrap:wrap;justify-content:center;
+  margin-top:60px;padding-top:40px;border-top:1px solid var(--border);
+  width:100%;max-width:700px;
+}
+.stat{text-align:center;}
+.stat-num{font-family:var(--font-head);font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-label{font-size:.85rem;color:var(--text2);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;}
+
+/* ── SECTION ── */
+.section{padding:80px 5%;}
+.section-head{text-align:center;margin-bottom:56px;}
+.section-label{font-family:var(--font-mono);font-size:.8rem;color:var(--neon);letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px;}
+.section-title{font-family:var(--font-head);font-size:clamp(1.6rem,4vw,2.8rem);font-weight:800;letter-spacing:.04em;}
+.section-title .accent{color:var(--neon);}
+
+/* ── FILTER BAR ── */
+.filter-bar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-bottom:40px;padding:16px 20px;
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+}
+.filter-label{font-size:.85rem;color:var(--text2);letter-spacing:.08em;margin-right:4px;}
+.filter-btn{
+  font-family:var(--font-body);font-weight:600;font-size:.88rem;
+  letter-spacing:.06em;text-transform:uppercase;
+  padding:7px 18px;border-radius:6px;
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;transition:all .25s;
+}
+.filter-btn:hover{border-color:var(--neon);color:var(--neon);}
+.filter-btn.active{background:rgba(0,212,255,.12);border-color:var(--neon);color:var(--neon);}
+.filter-btn.ff.active{background:rgba(255,107,0,.12);border-color:var(--neon2);color:var(--neon2);}
+
+/* ── PRODUCT GRID ── */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;}
+.product-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;cursor:pointer;
+  transition:all .35s cubic-bezier(.2,.8,.3,1);position:relative;
+  animation:cardIn .4s ease both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.product-card:hover{transform:translateY(-6px) scale(1.01);border-color:var(--neon);box-shadow:0 12px 40px rgba(0,212,255,.15),inset 0 1px 0 rgba(0,212,255,.1);}
+.card-img-wrap{width:100%;height:200px;position:relative;overflow:hidden;background:var(--bg3);}
+.card-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .5s;}
+.product-card:hover .card-img-wrap img{transform:scale(1.08);}
+.card-img-placeholder{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;background:linear-gradient(135deg,var(--bg3),var(--bg2));
+}
+.card-img-placeholder .game-icon{font-size:3rem;}
+.card-img-placeholder span{font-size:.8rem;color:var(--text2);letter-spacing:.08em;}
+.card-badges{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap;}
+.badge{font-family:var(--font-mono);font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:20px;}
+.badge-best{background:rgba(255,107,0,.15);border:1px solid var(--neon2);color:var(--neon2);}
+.badge-rare{background:rgba(124,58,237,.15);border:1px solid #a855f7;color:#a855f7;}
+.badge-new{background:rgba(0,212,255,.15);border:1px solid var(--neon);color:var(--neon);}
+.badge-ff{background:rgba(255,107,0,.1);border:1px solid rgba(255,107,0,.3);color:var(--neon2);}
+.badge-fifa{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);color:var(--neon);}
+.card-body{padding:18px 20px 20px;}
+.card-category{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:8px;}
+.card-title{font-family:var(--font-head);font-size:1rem;font-weight:700;letter-spacing:.04em;line-height:1.3;margin-bottom:10px;color:var(--text);}
+.card-desc{font-size:.88rem;color:var(--text2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:16px;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.card-price{font-family:var(--font-head);font-size:1.4rem;font-weight:800;color:var(--neon2);letter-spacing:.02em;}
+.card-price span{font-size:.75rem;color:var(--text2);font-family:var(--font-body);}
+
+/* ── NEW PRODUCT FLASH ── */
+@keyframes newProductFlash {
+  0%   { box-shadow: 0 0 0 0 rgba(0,212,255,.6), 0 12px 40px rgba(0,212,255,.2); border-color: var(--neon); }
+  60%  { box-shadow: 0 0 0 14px rgba(0,212,255,0), 0 12px 40px rgba(0,212,255,.2); border-color: var(--neon); }
+  100% { box-shadow: none; border-color: var(--border); }
+}
+.product-card.is-new {
+  animation: cardIn .4s ease both, newProductFlash 1.6s ease 0.4s;
+}
+
+/* ── PRODUCT DETAIL ── */
+#page-detail{padding:40px 5%;}
+.detail-back{display:inline-flex;align-items:center;gap:8px;color:var(--text2);cursor:pointer;font-size:.9rem;letter-spacing:.06em;font-weight:600;margin-bottom:32px;transition:color .25s;}
+.detail-back:hover{color:var(--neon);}
+.detail-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;max-width:1000px;margin:0 auto;}
+.detail-img{width:100%;border-radius:14px;border:1px solid var(--border);overflow:hidden;aspect-ratio:16/10;background:var(--bg3);display:flex;align-items:center;justify-content:center;}
+.detail-img img{width:100%;height:100%;object-fit:cover;}
+.detail-img-placeholder{display:flex;flex-direction:column;align-items:center;gap:16px;color:var(--text2);}
+.detail-img-placeholder .big-icon{font-size:5rem;}
+.detail-info{display:flex;flex-direction:column;gap:20px;}
+.detail-cat{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--neon);}
+.detail-title{font-family:var(--font-head);font-size:clamp(1.4rem,3vw,2rem);font-weight:800;letter-spacing:.04em;line-height:1.2;}
+.detail-price{font-family:var(--font-head);font-size:2.2rem;font-weight:900;color:var(--neon2);}
+.detail-desc{font-size:1rem;color:var(--text2);line-height:1.75;padding:20px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;}
+.detail-buy-btn{width:100%;}
+
+/* ── CONTACT ── */
+.contact-wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:24px;padding:60px 5%;}
+.contact-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:32px;display:flex;align-items:center;gap:24px;transition:all .3s;text-decoration:none;color:inherit;}
+.contact-card:hover{border-color:var(--neon);transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,212,255,.12);}
+.contact-icon{width:60px;height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+.contact-icon.wa{background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.3);}
+.contact-icon.fb{background:rgba(24,119,242,.12);border:1px solid rgba(24,119,242,.3);}
+.contact-info h3{font-family:var(--font-head);font-size:1rem;font-weight:700;letter-spacing:.06em;margin-bottom:6px;}
+.contact-info p{font-size:.9rem;color:var(--text2);}
+
+/* ── ADMIN ── */
+.admin-wrap{padding:40px 5%;max-width:1000px;margin:0 auto;}
+
+.firebase-login{
+  max-width:440px;margin:80px auto;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:40px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.firebase-login::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--neon),transparent);opacity:.6;
+}
+.firebase-login h2{font-family:var(--font-head);font-size:1.3rem;font-weight:800;letter-spacing:.08em;margin-bottom:6px;}
+.firebase-login .sub{font-size:.9rem;color:var(--text2);margin-bottom:28px;}
+
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.divider span{font-family:var(--font-mono);font-size:.72rem;color:var(--text2);letter-spacing:.1em;}
+
+.form-group{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;text-align:left;}
+.form-group label{font-size:.82rem;color:var(--text2);font-weight:600;letter-spacing:.07em;text-transform:uppercase;}
+.form-input,.form-textarea,.form-select{
+  background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:12px 14px;color:var(--text);font-family:var(--font-body);font-size:.95rem;
+  outline:none;width:100%;transition:border-color .25s,box-shadow .25s;
+}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--neon);box-shadow:0 0 12px rgba(0,212,255,.12);}
+.form-textarea{resize:vertical;min-height:100px;}
+.form-select option{background:var(--bg3);}
+
+.auth-alert{
+  border-radius:8px;padding:11px 14px;font-size:.85rem;font-weight:600;
+  margin-bottom:14px;display:none;align-items:center;gap:8px;
+  animation:fadeIn .3s;
+}
+.auth-alert.show{display:flex;}
+.auth-alert.error{background:rgba(255,68,68,.08);border:1px solid rgba(255,68,68,.3);color:#ff7070;}
+.auth-alert.success{background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.3);color:#00e676;}
+
+.spinner-inline{
+  width:14px;height:14px;border:2px solid rgba(0,0,0,.2);
+  border-top-color:#000;border-radius:50%;
+  animation:spin .7s linear infinite;display:inline-block;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.admin-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.admin-header h2{font-family:var(--font-head);font-size:1.5rem;font-weight:800;letter-spacing:.06em;}
+.admin-user-badge{
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:50px;padding:6px 14px 6px 8px;
+}
+.admin-avatar{
+  width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(135deg,var(--neon),var(--neon3));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-size:.7rem;font-weight:800;color:#000;
+}
+.admin-user-name{font-size:.85rem;font-weight:600;}
+
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.admin-panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;}
+.admin-panel h3{font-family:var(--font-head);font-size:1rem;font-weight:700;letter-spacing:.08em;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);color:var(--neon);}
+.img-upload-area{border:2px dashed var(--border);border-radius:10px;padding:30px;text-align:center;cursor:pointer;transition:border-color .25s,background .25s;position:relative;}
+.img-upload-area:hover{border-color:var(--neon);background:rgba(0,212,255,.04);}
+.img-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.img-upload-area .upload-icon{font-size:2rem;margin-bottom:8px;}
+.img-upload-area p{font-size:.85rem;color:var(--text2);}
+.img-preview{width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-top:12px;display:none;}
+
+.product-list-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;margin-bottom:10px;transition:border-color .25s;}
+.product-list-thumb{width:56px;height:42px;border-radius:6px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;overflow:hidden;}
+.product-list-thumb img{width:100%;height:100%;object-fit:cover;}
+.product-list-info{flex:1;min-width:0;}
+.product-list-info .pli-title{font-size:.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.product-list-info .pli-meta{font-size:.78rem;color:var(--text2);}
+.product-list-actions{display:flex;gap:6px;}
+.btn-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.8rem;cursor:pointer;border:none;transition:all .25s;}
+.btn-icon-edit{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);color:var(--neon);}
+.btn-icon-edit:hover{background:rgba(0,212,255,.2);}
+.btn-icon-del{background:rgba(224,48,48,.1);border:1px solid rgba(224,48,48,.3);color:#e03030;}
+.btn-icon-del:hover{background:rgba(224,48,48,.2);}
+.no-products{text-align:center;padding:40px 20px;color:var(--text2);font-size:.9rem;}
+
+/* ── FOOTER ── */
+footer{margin-top:80px;border-top:1px solid var(--border);padding:40px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+.footer-logo{font-family:var(--font-head);font-size:1.1rem;font-weight:900;letter-spacing:.12em;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.footer-links{display:flex;gap:16px;flex-wrap:wrap;}
+.footer-link{font-size:.85rem;color:var(--text2);cursor:pointer;transition:color .25s;background:none;border:none;font-family:var(--font-body);}
+.footer-link:hover{color:var(--neon);}
+.footer-copy{font-size:.82rem;color:var(--text2);width:100%;text-align:center;padding-top:20px;border-top:1px solid var(--border);}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:30px;right:30px;z-index:9998;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+.toast-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 20px;font-size:.9rem;display:flex;align-items:center;gap:10px;animation:toastIn .3s ease;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:all;}
+@keyframes toastIn{from{transform:translateX(60px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.toast-item.success{border-color:rgba(0,212,255,.4);}
+.toast-item.error{border-color:rgba(224,48,48,.4);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){.admin-grid{grid-template-columns:1fr;}.detail-layout{grid-template-columns:1fr;}}
+@media(max-width:700px){
+  .nav-links,.nav-search{display:none;}.hamburger{display:flex;}
+  .hero-title{font-size:2.4rem;}.hero-stats{gap:24px;}
+  .products-grid{grid-template-columns:1fr;}
+  footer{flex-direction:column;text-align:center;}.admin-panel{padding:20px;}
+}
+@media(max-width:480px){nav{padding:0 4%;}.section{padding:60px 4%;}.hero{padding:40px 4%;}}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}::-webkit-scrollbar-thumb:hover{background:var(--neon);}
+.empty-state{text-align:center;padding:80px 20px;color:var(--text2);}
+.empty-state .empty-icon{font-size:3rem;margin-bottom:16px;}
+.empty-state h3{font-family:var(--font-head);font-size:1.1rem;margin-bottom:8px;color:var(--text);}
+.empty-state p{font-size:.9rem;}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">AIZEN STORE</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="goTo('home')">⚡ AIZEN STORE</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="goTo('home')">Home</button>
+    <button class="nav-link" onclick="goTo('shop')">Shop</button>
+    <button class="nav-link" onclick="goTo('contact')">Contact</button>
+    <button class="nav-link" id="navAdminBtn" onclick="goTo('admin')">Admin</button>
+  </div>
+  <div class="nav-user-chip" id="navUserChip" onclick="goTo('admin')">
+    <div class="nav-user-avatar" id="navAvatar">A</div>
+    <span class="nav-user-name" id="navUserName">Admin</span>
+  </div>
+  <div class="nav-search">
+    <input class="search-input" id="globalSearch" placeholder="🔍  Search accounts..." oninput="onSearch()" onfocus="goTo('shop')">
+  </div>
+  <div class="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <button class="nav-link" onclick="goTo('home');closeMobile()">Home</button>
+  <button class="nav-link" onclick="goTo('shop');closeMobile()">Shop</button>
+  <button class="nav-link" onclick="goTo('contact');closeMobile()">Contact</button>
+  <button class="nav-link" onclick="goTo('admin');closeMobile()">Admin</button>
+</div>
+
+<!-- ═══════════════════ HOME ═══════════════════ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-badge">Premium Gaming Accounts Store</div>
+    <h1 class="hero-title">
+      <span class="glow-blue">AIZEN</span><br>
+      <span class="glow-orange">STORE</span>
+    </h1>
+    <p class="hero-sub">Top-tier Free Fire &amp; FIFA accounts. Verified, instant delivery via WhatsApp. Level up your game today.</p>
+    <div class="hero-btns">
+      <button class="btn btn-primary" onclick="goTo('shop')">🛒 Browse Store</button>
+      <a class="btn btn-secondary" href="https://wa.me/message/F62SK4OU6FBKI1" target="_blank">💬 Contact Admin</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num" id="statCount">0</div>
+        <div class="stat-label">
+          Accounts Available
+          <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+        </div>
+      </div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Verified Accounts</div></div>
+      <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Support</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div class="section-label">// featured products</div>
+      <h2 class="section-title">Hot <span class="accent">Accounts</span></h2>
+    </div>
+    <div class="products-grid" id="featuredGrid"></div>
+    <div style="text-align:center;margin-top:40px;">
+      <button class="btn btn-secondary" onclick="goTo('shop')">View All Products →</button>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="section-head">
+      <div class="section-label">// categories</div>
+      <h2 class="section-title">Choose Your <span class="accent">Game</span></h2>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:700px;margin:0 auto;">
+      <div onclick="filterShop('Free Fire')" style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:40px;text-align:center;cursor:pointer;transition:all .3s;" onmouseover="this.style.borderColor='var(--neon2)';this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+        <div style="font-size:3.5rem;margin-bottom:16px;">🔥</div>
+        <div style="font-family:var(--font-head);font-size:1.1rem;font-weight:700;letter-spacing:.06em;color:var(--neon2);">FREE FIRE</div>
+        <div style="font-size:.85rem;color:var(--text2);margin-top:6px;">Browse Accounts</div>
+      </div>
+      <div onclick="filterShop('FIFA')" style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:40px;text-align:center;cursor:pointer;transition:all .3s;" onmouseover="this.style.borderColor='var(--neon)';this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+        <div style="font-size:3.5rem;margin-bottom:16px;">⚽</div>
+        <div style="font-family:var(--font-head);font-size:1.1rem;font-weight:700;letter-spacing:.06em;color:var(--neon);">FIFA</div>
+        <div style="font-size:.85rem;color:var(--text2);margin-top:6px;">Browse Accounts</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════ SHOP ═══════════════════ -->
+<div class="page" id="page-shop">
+  <section class="section">
+    <div class="section-head">
+      <div class="section-label">// all accounts</div>
+      <h2 class="section-title">The <span class="accent">Shop</span>
+        <span class="live-badge" style="font-size:.5em;vertical-align:middle;margin-left:12px;">
+          <span class="live-dot"></span>LIVE
+        </span>
+      </h2>
+    </div>
+    <div class="filter-bar">
+      <span class="filter-label">Filter:</span>
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn ff" onclick="setFilter('Free Fire',this)">🔥 Free Fire</button>
+      <button class="filter-btn" onclick="setFilter('FIFA',this)">⚽ FIFA</button>
+    </div>
+    <div class="products-grid" id="shopGrid"></div>
+  </section>
+</div>
+
+<!-- ═══════════════════ DETAIL ═══════════════════ -->
+<div class="page" id="page-detail">
+  <button class="detail-back" onclick="goBack()">← Back to Shop</button>
+  <div class="detail-layout" id="detailContent"></div>
+</div>
+
+<!-- ═══════════════════ CONTACT ═══════════════════ -->
+<div class="page" id="page-contact">
+  <div class="contact-wrap">
+    <div class="section-head" style="margin-bottom:32px;">
+      <div class="section-label">// get in touch</div>
+      <h2 class="section-title">Contact <span class="accent">Admin</span></h2>
+      <p style="color:var(--text2);margin-top:12px;font-size:.95rem;">Ready to buy? Reach out via WhatsApp or Facebook.</p>
+    </div>
+    <a class="contact-card" href="https://wa.me/message/F62SK4OU6FBKI1" target="_blank">
+      <div class="contact-icon wa">💬</div>
+      <div class="contact-info"><h3>WhatsApp</h3><p>Chat with admin directly — fastest response</p></div>
+      <span style="color:var(--text2);font-size:1.2rem;">→</span>
+    </a>
+    <a class="contact-card" href="https://www.facebook.com/profile.php?id=61588338495597" target="_blank">
+      <div class="contact-icon fb">📘</div>
+      <div class="contact-info"><h3>Facebook</h3><p>Find us on Facebook for updates and new listings</p></div>
+      <span style="color:var(--text2);font-size:1.2rem;">→</span>
+    </a>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;text-align:center;">
+      <div style="font-size:1.5rem;margin-bottom:12px;">⚡</div>
+      <h3 style="font-family:var(--font-head);font-size:1rem;font-weight:700;letter-spacing:.06em;margin-bottom:8px;">How to Buy</h3>
+      <p style="color:var(--text2);font-size:.9rem;line-height:1.7;">Click "Buy Now" on any product → You'll be redirected to WhatsApp → Admin verifies and completes the transaction.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ ADMIN ═══════════════════ -->
+<div class="page" id="page-admin">
+  <div id="adminLogin" class="firebase-login">
+    <div style="font-size:2rem;margin-bottom:12px;">🔐</div>
+    <h2>Admin Access</h2>
+    <p class="sub">Sign in with your admin account</p>
+    <button class="btn-google-sm" style="width:100%;justify-content:center;margin-bottom:4px;" id="googleSignInBtn" onclick="adminGoogleLogin()">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+      Login with Google
+    </button>
+    <div class="divider"><span>or email</span></div>
+    <div class="auth-alert error" id="authAlert"><span>⚠️</span><span id="authAlertMsg">Error</span></div>
+    <div class="form-group">
+      <label>Email</label>
+      <input class="form-input" type="email" id="adminEmail" placeholder="admin@gmail.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input class="form-input" type="password" id="adminPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminEmailLogin()">
+    </div>
+    <button class="btn btn-primary" style="width:100%;" id="loginBtn" onclick="adminEmailLogin()">
+      <span id="loginBtnText">Login →</span>
+    </button>
+    <p style="margin-top:16px;font-size:.78rem;color:var(--text2);">
+      Only <code style="color:var(--neon);">admin@gmail.com</code> can access this panel.
+    </p>
+  </div>
+
+  <div id="adminDash" style="display:none;">
+    <div class="admin-wrap">
+      <div class="admin-header">
+        <h2>⚙️ Admin Dashboard</h2>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div class="admin-user-badge">
+            <div class="admin-avatar" id="dashAvatar">A</div>
+            <span class="admin-user-name" id="dashUserName">Admin</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="doLogout()">⏻ Logout</button>
+        </div>
+      </div>
+      <div class="admin-grid">
+        <div class="admin-panel">
+          <h3 id="formTitle">＋ Add New Product</h3>
+          <input type="hidden" id="editId">
+          <div class="form-group">
+            <label>Product Image</label>
+            <div class="img-upload-area">
+              <div class="upload-icon">📷</div>
+              <p>Click to upload image</p>
+              <p style="font-size:.75rem;margin-top:4px;color:rgba(136,146,176,.5);">PNG, JPG up to 5MB</p>
+              <input type="file" id="imgFile" accept="image/*" onchange="previewImg(this)">
+            </div>
+            <img class="img-preview" id="imgPreview">
+          </div>
+          <div class="form-group">
+            <label>Title</label>
+            <input class="form-input" id="pTitle" placeholder="e.g. Free Fire Account Level 70">
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select class="form-select" id="pCat">
+              <option value="Free Fire">🔥 Free Fire</option>
+              <option value="FIFA">⚽ FIFA</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea class="form-textarea" id="pDesc" placeholder="Level | Skins | Rank | Characters..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Price (MAD)</label>
+            <input class="form-input" id="pPrice" type="number" placeholder="e.g. 250">
+          </div>
+          <div class="form-group">
+            <label>Badge</label>
+            <select class="form-select" id="pBadge">
+              <option value="">None</option>
+              <option value="best">🔥 Best</option>
+              <option value="rare">⭐ Rare</option>
+              <option value="new">🆕 New</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-primary" style="flex:1;" id="saveBtn" onclick="saveProduct()">Save Product</button>
+            <button class="btn btn-secondary btn-sm" onclick="cancelEdit()" id="cancelBtn" style="display:none;">Cancel</button>
+          </div>
+        </div>
+        <div class="admin-panel">
+          <h3>📦 Products (<span id="productCount">0</span>)</h3>
+          <div id="adminProductList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">⚡ AIZEN STORE</div>
+  <div class="footer-links">
+    <button class="footer-link" onclick="goTo('home')">Home</button>
+    <button class="footer-link" onclick="goTo('shop')">Shop</button>
+    <button class="footer-link" onclick="goTo('contact')">Contact</button>
+    <a class="footer-link" href="https://wa.me/message/F62SK4OU6FBKI1" target="_blank" style="text-decoration:none;">WhatsApp</a>
+  </div>
+  <div class="footer-copy">© 2025 AIZEN STORE — All gaming accounts are verified. Prices in MAD.</div>
+</footer>
+
+<div id="toast"></div>
+
+<!-- ════════════════════════════════════════════
+     FIREBASE v10 — MODULAR SDK
+════════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp }                          from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword,
+         signInWithPopup, GoogleAuthProvider,
+         onAuthStateChanged, signOut }            from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc,
+         addDoc, updateDoc, deleteDoc,
+         onSnapshot, serverTimestamp,
+         query, orderBy }                        from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBrDnov6fi8Jr__QjvK1pguZWKSGnUl0rs",
+  authDomain: "aizen-store.firebaseapp.com",
+  projectId: "aizen-store",
+  storageBucket: "aizen-store.firebasestorage.app",
+  messagingSenderId: "554960117914",
+  appId: "1:554960117914:web:5f5e68634aec48bf6aff23",
+};
+
+const ADMIN_EMAIL = "hffsabo@gmail.com";
+const WA_URL      = "https://wa.me/message/F62SK4OU6FBKI1";
+
+const app         = initializeApp(firebaseConfig);
+const auth        = getAuth(app);
+const db          = getFirestore(app);
+const googleProv  = new GoogleAuthProvider();
+const productsCol = collection(db, "products");
+
+let products      = [];
+let currentFilter = "all";
+let searchQuery   = "";
+let prevPage      = "shop";
+let currentUser   = null;
+
+// ─────────────────────────────────────────────
+//  SINGLE REAL-TIME LISTENER — used by EVERYONE
+//  (admin AND public users both see live updates)
+// ─────────────────────────────────────────────
+let previousIds = new Set(); // track ids we already knew about
+
+function startLiveListener() {
+  const q = query(productsCol, orderBy("created", "desc"));
+  onSnapshot(q, snap => {
+    const freshIds = new Set(snap.docs.map(d => d.id));
+
+    // Detect new products added after first load
+    const isFirstLoad = previousIds.size === 0;
+    const newlyAdded  = snap.docs.filter(d => !previousIds.has(d.id) && !isFirstLoad);
+
+    products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    previousIds = freshIds;
+
+    renderHome();
+    renderShop(newlyAdded.map(d => d.id));
+
+    // If admin dashboard open, refresh its list too
+    if (document.getElementById("adminDash").style.display !== "none") {
+      renderAdminList();
+    }
+
+    // Notify public users of new products (but not on first load)
+    if (!isFirstLoad && newlyAdded.length > 0) {
+      newlyAdded.forEach(d => {
+        toast(`🆕 New account added: ${d.data().title}`, "success");
+      });
+    }
+  }, err => {
+    console.warn("Firestore listener error:", err);
+    // Fallback to demo if Firestore not configured
+    if (!products.length) {
+      products = getDemoProducts();
+      renderHome();
+      renderShop();
+    }
+  });
+}
+
+// ── Auth state ────────────────────────────────
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+
+  const chip   = document.getElementById("navUserChip");
+  const navAvt = document.getElementById("navAvatar");
+  const navNm  = document.getElementById("navUserName");
+
+  if (user && user.email === ADMIN_EMAIL) {
+    const name = user.displayName || "Admin";
+    navAvt.textContent = name.charAt(0).toUpperCase();
+    navNm.textContent  = name.split(" ")[0];
+    chip.classList.add("visible");
+
+    const adminPage = document.getElementById("page-admin");
+    if (adminPage.classList.contains("active")) showAdminDash(user);
+  } else {
+    chip.classList.remove("visible");
+    const adminPage = document.getElementById("page-admin");
+    if (adminPage.classList.contains("active")) showAdminLogin();
+  }
+});
+
+// ── Demo fallback ─────────────────────────────
+function getDemoProducts() {
+  return [
+    {id:"demo1",title:"Free Fire — Elite Diamond Account",category:"Free Fire",price:350,description:"Level 82 | 47 Rare Skins | Chrono & Skyler Characters | Diamond Rank | 3000+ Kills | Multiple Bundles Included",badge:"best",img:"",created:{seconds:Date.now()/1000}},
+    {id:"demo2",title:"Free Fire — Legendary Bundle Pack",category:"Free Fire",price:220,description:"Level 65 | 28 Skins | Heroic Rank | Exclusive Outfits | DJ Alok Character | Active Account",badge:"rare",img:"",created:{seconds:Date.now()/1000-10}},
+    {id:"demo3",title:"FIFA 25 — Ultimate Team FUT",category:"FIFA",price:480,description:"1.5M Coins | 5 Gold Players | Squad Rating 88 | Elite Division | FIFA 25 Season Pass | Verified",badge:"best",img:"",created:{seconds:Date.now()/1000-20}},
+    {id:"demo4",title:"FIFA 25 — Starter Rich Account",category:"FIFA",price:180,description:"800K Coins | Squad Rating 84 | Division 3 | 12 Rare Gold Players | Ready to Play",badge:"new",img:"",created:{seconds:Date.now()/1000-30}},
+    {id:"demo5",title:"Free Fire — Max Level Warrior",category:"Free Fire",price:550,description:"Level 90 | 60+ Skins | Grandmaster Rank | All Premium Characters | Lifetime Account | Full Email Access",badge:"rare",img:"",created:{seconds:Date.now()/1000-40}},
+  ];
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+window.goTo = function(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + page).classList.add("active");
+  document.querySelectorAll(".nav-links .nav-link").forEach(l => l.classList.remove("active"));
+  const idx = {home:0,shop:1,contact:2,admin:3}[page];
+  if (idx !== undefined) document.querySelectorAll(".nav-links .nav-link")[idx].classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+  if (page === "home")  renderHome();
+  if (page === "shop")  renderShop();
+  if (page === "admin") {
+    if (currentUser && currentUser.email === ADMIN_EMAIL) showAdminDash(currentUser);
+    else showAdminLogin();
+  }
+};
+window.goBack     = function() { goTo(prevPage || "shop"); };
+window.toggleMobile = function() { document.getElementById("mobileMenu").classList.toggle("open"); };
+window.closeMobile  = function() { document.getElementById("mobileMenu").classList.remove("open"); };
+window.filterShop   = function(cat) {
+  currentFilter = cat;
+  goTo("shop");
+  setTimeout(() => {
+    document.querySelectorAll(".filter-btn").forEach(b => {
+      b.classList.remove("active");
+      if (b.textContent.includes(cat)) b.classList.add("active");
+    });
+  }, 50);
+};
+
+// ══════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════
+function gameIcon(cat) { return cat === "Free Fire" ? "🔥" : "⚽"; }
+
+function productCard(p, isNew = false) {
+  const imgHtml   = p.img
+    ? `<img src="${p.img}" alt="${p.title}" loading="lazy">`
+    : `<div class="card-img-placeholder"><div class="game-icon">${gameIcon(p.category)}</div><span>${p.category}</span></div>`;
+  const badgeMap  = {best:"🔥 Best", rare:"⭐ Rare", new:"🆕 New"};
+  const badgeHtml = p.badge ? `<span class="badge badge-${p.badge}">${badgeMap[p.badge]||""}</span>` : "";
+  const catBadge  = `<span class="badge badge-${p.category==="Free Fire"?"ff":"fifa"}">${p.category}</span>`;
+  return `
+  <div class="product-card${isNew?" is-new":""}" onclick="viewDetail('${p.id}')">
+    <div class="card-img-wrap">
+      ${imgHtml}
+      <div class="card-badges">${catBadge}${badgeHtml}</div>
+    </div>
+    <div class="card-body">
+      <div class="card-category">${p.category}</div>
+      <div class="card-title">${p.title}</div>
+      <div class="card-desc">${p.description}</div>
+      <div class="card-footer">
+        <div class="card-price">${p.price} <span>MAD</span></div>
+        <button class="btn btn-orange btn-sm" onclick="event.stopPropagation();buyNow('${p.title}')">Buy Now</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderHome() {
+  document.getElementById("statCount").textContent = products.length;
+  const grid = document.getElementById("featuredGrid");
+  const feat = products.slice(0,3);
+  grid.innerHTML = feat.length
+    ? feat.map(p => productCard(p)).join("")
+    : `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📦</div><h3>No products yet</h3><p>Admin will add accounts soon.</p></div>`;
+}
+
+// newIds = array of product IDs that were freshly added (flash animation)
+function renderShop(newIds = []) {
+  let list = products;
+  if (currentFilter !== "all") list = list.filter(p => p.category === currentFilter);
+  if (searchQuery) list = list.filter(p =>
+    p.title.toLowerCase().includes(searchQuery) ||
+    p.description.toLowerCase().includes(searchQuery));
+  const grid = document.getElementById("shopGrid");
+  grid.innerHTML = list.length
+    ? list.map(p => productCard(p, newIds.includes(p.id))).join("")
+    : `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><h3>No accounts found</h3><p>Try a different filter or check back later.</p></div>`;
+}
+
+window.setFilter = function(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderShop();
+};
+window.onSearch = function() {
+  searchQuery = document.getElementById("globalSearch").value.toLowerCase();
+  renderShop();
+};
+
+// ── Detail ────────────────────────────────────
+window.viewDetail = function(id) {
+  prevPage = document.querySelector(".page.active").id.replace("page-","");
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const imgHtml   = p.img
+    ? `<img src="${p.img}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover;">`
+    : `<div class="detail-img-placeholder"><div class="big-icon">${gameIcon(p.category)}</div><span style="color:var(--text2);font-size:.9rem;">${p.category}</span></div>`;
+  const badgeMap  = {best:"🔥 Best", rare:"⭐ Rare", new:"🆕 New"};
+  const badgeHtml = p.badge ? `<span class="badge badge-${p.badge}" style="width:fit-content;">${badgeMap[p.badge]||""}</span>` : "";
+  document.getElementById("detailContent").innerHTML = `
+    <div class="detail-img">${imgHtml}</div>
+    <div class="detail-info">
+      <div class="detail-cat">${p.category}</div>
+      ${badgeHtml}
+      <div class="detail-title">${p.title}</div>
+      <div class="detail-price">${p.price} <span style="font-size:1rem;color:var(--text2);font-family:var(--font-body);">MAD</span></div>
+      <div class="detail-desc">${p.description.replace(/\|/g,"<br>• ")}</div>
+      <a href="${WA_URL}?text=${encodeURIComponent("Hello, I want to buy this account: "+p.title+" — Price: "+p.price+" MAD")}"
+         target="_blank" class="btn btn-orange detail-buy-btn" style="justify-content:center;text-decoration:none;">
+        💬 Buy Now on WhatsApp
+      </a>
+      <button class="btn btn-secondary" style="width:100%;justify-content:center;margin-top:0;" onclick="goBack()">← Back</button>
+    </div>`;
+  goTo("detail");
+};
+
+window.buyNow = function(title) {
+  window.open(`${WA_URL}?text=${encodeURIComponent("Hello, I want to buy this account: "+title)}`,"_blank");
+};
+
+// ══════════════════════════════════════════════
+//  ADMIN AUTH
+// ══════════════════════════════════════════════
+function showAdminLogin() {
+  document.getElementById("adminLogin").style.display = "block";
+  document.getElementById("adminDash").style.display  = "none";
+}
+function showAdminDash(user) {
+  document.getElementById("adminLogin").style.display = "none";
+  document.getElementById("adminDash").style.display  = "block";
+  const name = user.displayName || "Admin";
+  document.getElementById("dashAvatar").textContent  = name.charAt(0).toUpperCase();
+  document.getElementById("dashUserName").textContent = name;
+  renderAdminList();
+}
+function setLoginLoading(loading) {
+  const btn  = document.getElementById("loginBtn");
+  const text = document.getElementById("loginBtnText");
+  btn.disabled = loading;
+  text.innerHTML = loading ? `<span class="spinner-inline"></span>` : "Login →";
+  document.getElementById("googleSignInBtn").disabled = loading;
+}
+function showAuthError(msg) {
+  const el = document.getElementById("authAlert");
+  document.getElementById("authAlertMsg").textContent = msg;
+  el.classList.add("show");
+}
+function clearAuthError() { document.getElementById("authAlert").classList.remove("show"); }
+
+window.adminEmailLogin = async function() {
+  clearAuthError();
+  const email = document.getElementById("adminEmail").value.trim();
+  const pass  = document.getElementById("adminPass").value;
+  if (!email || !pass) { showAuthError("Please fill in both fields."); return; }
+  setLoginLoading(true);
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    if (cred.user.email !== ADMIN_EMAIL) {
+      await signOut(auth);
+      showAuthError("Access denied. Admin only.");
+    } else {
+      toast("Welcome back, Admin! 🚀", "success");
+    }
+  } catch(e) {
+    const msgs = {
+      "auth/invalid-credential": "Wrong email or password.",
+      "auth/user-not-found":     "No account found.",
+      "auth/wrong-password":     "Wrong password.",
+      "auth/too-many-requests":  "Too many attempts. Try later.",
+    };
+    showAuthError(msgs[e.code] || "Login failed. Check credentials.");
+  } finally { setLoginLoading(false); }
+};
+
+window.adminGoogleLogin = async function() {
+  clearAuthError();
+  setLoginLoading(true);
+  try {
+    const result = await signInWithPopup(auth, googleProv);
+    if (result.user.email !== ADMIN_EMAIL) {
+      await signOut(auth);
+      showAuthError("Access denied. Only " + ADMIN_EMAIL + " is allowed.");
+    } else {
+      toast("Welcome back, Admin! 🚀", "success");
+    }
+  } catch(e) {
+    if (e.code !== "auth/popup-closed-by-user") showAuthError("Google sign-in failed.");
+  } finally { setLoginLoading(false); }
+};
+
+window.doLogout = async function() {
+  await signOut(auth);
+  showAdminLogin();
+  toast("Logged out.", "success");
+};
+
+// ══════════════════════════════════════════════
+//  ADMIN — PRODUCT CRUD (Firestore)
+// ══════════════════════════════════════════════
+function renderAdminList() {
+  document.getElementById("productCount").textContent = products.length;
+  const list = document.getElementById("adminProductList");
+  if (!products.length) {
+    list.innerHTML = `<div class="no-products">No products yet. Add your first one!</div>`;
+    return;
+  }
+  list.innerHTML = products.map(p => {
+    const thumb = p.img
+      ? `<div class="product-list-thumb"><img src="${p.img}"></div>`
+      : `<div class="product-list-thumb">${gameIcon(p.category)}</div>`;
+    return `
+    <div class="product-list-item">
+      ${thumb}
+      <div class="product-list-info">
+        <div class="pli-title">${p.title}</div>
+        <div class="pli-meta">${p.category} · ${p.price} MAD</div>
+      </div>
+      <div class="product-list-actions">
+        <button class="btn-icon btn-icon-edit" onclick="editProduct('${p.id}')" title="Edit">✏️</button>
+        <button class="btn-icon btn-icon-del"  onclick="deleteProduct('${p.id}')" title="Delete">🗑️</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+window.previewImg = function(input) {
+  if (input.files && input.files[0]) {
+    const r = new FileReader();
+    r.onload = e => {
+      const prev = document.getElementById("imgPreview");
+      prev.src           = e.target.result;
+      prev.style.display = "block";
+    };
+    r.readAsDataURL(input.files[0]);
+  }
+};
+
+window.saveProduct = async function() {
+  const id    = document.getElementById("editId").value;
+  const title = document.getElementById("pTitle").value.trim();
+  const cat   = document.getElementById("pCat").value;
+  const desc  = document.getElementById("pDesc").value.trim();
+  const price = parseFloat(document.getElementById("pPrice").value);
+  const badge = document.getElementById("pBadge").value;
+  const prev  = document.getElementById("imgPreview");
+  const img   = prev.style.display !== "none" ? prev.src : "";
+
+  if (!title) { toast("Please enter a title",       "error"); return; }
+  if (!desc)  { toast("Please enter a description", "error"); return; }
+  if (!price || price <= 0) { toast("Enter a valid price", "error"); return; }
+
+  const btn = document.getElementById("saveBtn");
+  btn.disabled    = true;
+  btn.textContent = "Saving...";
+
+  try {
+    if (id) {
+      const existing = products.find(p => p.id === id);
+      await updateDoc(doc(db, "products", id), {
+        title, category: cat, description: desc, price, badge,
+        img: img || existing?.img || "",
+        updated: serverTimestamp()
+      });
+      toast("Product updated! ✅", "success");
+    } else {
+      await addDoc(productsCol, {
+        title, category: cat, description: desc, price, badge, img,
+        created: serverTimestamp()
+      });
+      toast("Product added! 🎉", "success");
+    }
+    resetForm();
+  } catch(e) {
+    toast("Save failed: " + e.message, "error");
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = "Save Product";
+  }
+};
+
+window.editProduct = function(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("editId").value  = id;
+  document.getElementById("pTitle").value  = p.title;
+  document.getElementById("pCat").value    = p.category;
+  document.getElementById("pDesc").value   = p.description;
+  document.getElementById("pPrice").value  = p.price;
+  document.getElementById("pBadge").value  = p.badge || "";
+  if (p.img) {
+    const prev = document.getElementById("imgPreview");
+    prev.src           = p.img;
+    prev.style.display = "block";
+  }
+  document.getElementById("formTitle").textContent   = "✏️ Edit Product";
+  document.getElementById("cancelBtn").style.display = "block";
+  document.querySelector(".admin-panel").scrollIntoView({behavior:"smooth"});
+};
+
+window.cancelEdit = function() { resetForm(); };
+
+function resetForm() {
+  document.getElementById("editId").value              = "";
+  document.getElementById("pTitle").value              = "";
+  document.getElementById("pCat").value                = "Free Fire";
+  document.getElementById("pDesc").value               = "";
+  document.getElementById("pPrice").value              = "";
+  document.getElementById("pBadge").value              = "";
+  const prev = document.getElementById("imgPreview");
+  prev.src = ""; prev.style.display = "none";
+  document.getElementById("imgFile").value             = "";
+  document.getElementById("formTitle").textContent     = "＋ Add New Product";
+  document.getElementById("cancelBtn").style.display   = "none";
+}
+
+window.deleteProduct = async function(id) {
+  if (!confirm("Delete this product?")) return;
+  try {
+    await deleteDoc(doc(db, "products", id));
+    toast("Product deleted.", "error");
+  } catch(e) {
+    toast("Delete failed: " + e.message, "error");
+  }
+};
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+window.toast = function(msg, type = "success") {
+  const wrap = document.getElementById("toast");
+  const el   = document.createElement("div");
+  el.className  = `toast-item ${type}`;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity    = "0";
+    el.style.transition = "opacity .3s";
+    setTimeout(() => el.remove(), 300);
+  }, 2800);
+};
+
+// ══════════════════════════════════════════════
+//  INIT — start single live listener for all
+// ══════════════════════════════════════════════
+window.addEventListener("load", () => {
+  startLiveListener(); // ← one listener, serves everyone
+  setTimeout(() => document.getElementById("loader").classList.add("hide"), 1500);
+});
+</script>
+</body>
+</html>
